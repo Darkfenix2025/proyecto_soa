@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+    <title>La Máquina de Ganar Casos</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="app-logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="#2563eb"/>
+                        <path d="M8 12h16v2H8v-2zm0 4h16v2H8v-2zm0 4h12v2H8v-2z" fill="white"/>
+                    </svg>
+                </div>
+                <h1 class="app-title">La Máquina de Ganar Casos</h1>
+            </div>
+            <div class="header-right">
+                <div class="connection-status" id="connectionStatus">
+                    <div class="status-indicator" id="statusIndicator"></div>
+                    <span id="statusText">Conectando...</span>
+                    <button class="btn btn-sm btn-secondary" id="reconnectBtn" style="display: none; margin-left: 8px;">
+                        Reconectar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Connection Warning -->
+    <div class="connection-warning" id="connectionWarning" style="display: none;">
+        <div class="warning-content">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Sin conexión al servidor. Algunas funciones pueden no estar disponibles.</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- File Selection Section -->
+        <section class="file-section" id="fileSection">
+            <div class="section-header">
+                <h2>Seleccionar Expediente</h2>
+                <p>Selecciona un archivo de texto (.txt, .doc, .docx) que contenga el expediente judicial completo</p>
+            </div>
+            
+            <div class="file-upload-area" id="fileUploadArea">
+                <div class="upload-content">
+                    <div class="upload-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14,2 14,8 20,8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10,9 9,9 8,9"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Arrastra un archivo aquí o haz clic para seleccionar</h3>
+                    <p>Archivos soportados: .txt, .doc, .docx (máx. 100MB)</p>
+                    <button class="btn btn-primary" id="selectFileBtn">Seleccionar Archivo</button>
+                </div>
+            </div>
+
+            <div class="selected-file" id="selectedFile" style="display: none;">
+                <div class="file-info">
+                    <div class="file-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14,2 14,8 20,8"></polyline>
+                        </svg>
+                    </div>
+                    <div class="file-details">
+                        <div class="file-name" id="fileName"></div>
+                        <div class="file-size" id="fileSize"></div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="changeFileBtn">Cambiar</button>
+                </div>
+                
+                <div class="analysis-controls">
+                    <div class="provider-selection">
+                        <label for="providerSelect">Proveedor de IA:</label>
+                        <select id="providerSelect" class="form-select">
+                            <option value="Ollama">Ollama (Local)</option>
+                            <option value="API">Google Gemini (API)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-success btn-lg" id="analyzeBtn">
+                        <span class="btn-text">Analizar Expediente</span>
+                        <span class="btn-spinner" style="display: none;">
+                            <svg class="spinner" width="16" height="16" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" opacity="0.25"/>
+                                <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" fill="currentColor"/>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Section -->
+        <section class="progress-section" id="progressSection" style="display: none;">
+            <div class="section-header">
+                <h2>Progreso del Análisis</h2>
+                <div class="progress-info">
+                    <span id="progressText">Iniciando análisis...</span>
+                    <span id="progressPercentage">0%</span>
+                </div>
+            </div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="current-stage" id="currentStage">
+                <div class="stage-icon">
+                    <svg class="spinner" width="20" height="20" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" opacity="0.25"/>
+                        <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <span id="stageText">Preparando análisis...</span>
+            </div>
+            
+            <div class="progress-details">
+                <div class="time-estimate" id="timeEstimate">Calculando tiempo estimado...</div>
+                <div class="processing-stats" id="processingStats">
+                    <!-- Dynamic processing statistics will be inserted here -->
+                </div>
+                <div class="progress-actions">
+                    <button class="btn btn-sm btn-secondary" id="pauseAnalysisBtn" style="display: none;">
+                        Pausar
+                    </button>
+                    <button class="btn btn-sm btn-danger" id="cancelAnalysisBtn" style="display: none;">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Stage Progress Indicator -->
+            <div class="stage-progress-indicator" id="stageProgressIndicator">
+                <!-- Dynamic stage indicators will be inserted here -->
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection" style="display: none;">
+            <div class="section-header">
+                <h2>Resultados del Análisis</h2>
+                <div class="results-actions">
+                    <button class="btn btn-secondary" id="newAnalysisBtn">Nuevo Análisis</button>
+                    <button class="btn btn-primary" id="exportResultsBtn">Exportar Resultados</button>
+                </div>
+            </div>
+            
+            <div class="results-content">
+                <!-- Left Column: Analysis Summary -->
+                <div class="results-left">
+                    <div class="summary-card">
+                        <h3>Resumen Ejecutivo</h3>
+                        <div class="summary-content" id="summaryContent">
+                            <!-- Dynamic content will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <div class="stages-card">
+                        <h3>Etapas Procesales Identificadas</h3>
+                        <div class="stages-list" id="stagesList">
+                            <!-- Dynamic content will be inserted here -->
+                        </div>
+                    </div>
+                    
+                    <div class="recommendations-card">
+                        <h3>Recomendaciones Estratégicas</h3>
+                        <div class="recommendations-content" id="recommendationsContent">
+                            <!-- Dynamic content will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Chat Interface -->
+                <div class="results-right">
+                    <div class="chat-card">
+                        <div class="chat-header">
+                            <h3>Consultar Expediente</h3>
+                            <div class="chat-status" id="chatStatus">
+                                <div class="status-dot"></div>
+                                <span>Listo para consultas</span>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-controls">
+                            <button class="chat-control-btn" id="clearChatBtn" title="Limpiar conversación">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3,6 5,6 21,6"></polyline>
+                                    <path d="M19,6V20a2,2,0,0,1-2,2H7a2,2,0,0,1-2-2V6M8,6V4a2,2,0,0,1,2-2h4a2,2,0,0,1,2,2V6"></path>
+                                </svg>
+                                Limpiar
+                            </button>
+                            <button class="chat-control-btn" id="exportChatBtn" title="Exportar conversación">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7,10 12,15 17,10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                Exportar
+                            </button>
+                        </div>
+                        
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="welcome-message">
+                                <div class="message-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                </div>
+                                <p>¡Hola! Puedes hacerme preguntas sobre el expediente analizado. Por ejemplo:</p>
+                                <ul>
+                                    <li>"¿Cuál es el estado actual del caso?"</li>
+                                    <li>"¿Qué pruebas se presentaron?"</li>
+                                    <li>"¿Cuáles son los puntos controvertidos?"</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-input-container">
+                            <div class="chat-input-wrapper">
+                                <input type="text" id="chatInput" class="chat-input" placeholder="Escribe tu pregunta sobre el expediente..." maxlength="1000">
+                                <button class="chat-send-btn" id="chatSendBtn" disabled>
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22,2 15,22 11,13 2,9 22,2"></polygon>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="chat-typing" id="chatTyping" style="display: none;">
+                                <div class="typing-indicator">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                                <span>Analizando...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Log Section -->
+        <section class="log-section" id="logSection">
+            <div class="log-header">
+                <h3>Registro de Actividad</h3>
+                <div class="log-controls">
+                    <button class="btn btn-sm btn-secondary" id="clearLogBtn">Limpiar</button>
+                    <button class="btn btn-sm btn-secondary" id="toggleLogBtn">
+                        <span id="toggleLogText">Ocultar</span>
+                    </button>
+                </div>
+            </div>
+            <div class="log-content" id="logContent">
+                <div class="log-entry">
+                    <span class="log-time">[${new Date().toLocaleTimeString()}]</span>
+                    <span class="log-level info">INFO</span>
+                    <span class="log-message">Aplicación iniciada correctamente</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner">
+                <svg class="spinner" width="48" height="48" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" opacity="0.25"/>
+                    <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" fill="currentColor"/>
+                </svg>
+            </div>
+            <p id="loadingMessage">Cargando...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="renderer.js"></script>
+</body>
+</html>
